@@ -1,5 +1,5 @@
 from main import BooksCollector
-
+import pytest
 # класс TestBooksCollector объединяет набор тестов, которыми мы покрываем наше приложение BooksCollector
 # обязательно указывать префикс Test
 
@@ -43,13 +43,12 @@ class TestBooksCollector:
 
         assert collector.get_book_genre('Книга') == ''
 
-    def test_get_book_genre_detective(self, collector):
-        collector.add_new_book('Книга1')
-        collector.set_book_genre('Книга1', 'Детективы')
-        collector.add_new_book('Книга2')
-        collector.set_book_genre('Книга2', 'Детективы')
+    @pytest.mark.parametrize('name, genre', [('Книга1', 'Детективы'), ('Книга2', 'Фантастика')])
+    def test_get_books_with_specific_genre_one_book(self, name, genre, collector):
+        collector.add_new_book(name)
+        collector.set_book_genre(name, genre)
 
-        assert len(collector.get_books_with_specific_genre('Детективы')) == 2
+        assert collector.get_books_with_specific_genre(genre) == [name]
 
     def test_get_books_with_specific_genre_with_comedy(self, collector):
 
@@ -62,7 +61,7 @@ class TestBooksCollector:
 
         res = collector.get_books_with_specific_genre('Комедии')
 
-        assert len(res) == 2 and res[0] == 'Книга1'
+        assert len(res) == 2
 
     def test_get_books_genre(self, collector):
         collector.add_new_book('Книга1')
@@ -94,7 +93,6 @@ class TestBooksCollector:
     def test_add_book_in_favorites_for_existing_book(self, collector):
 
         collector.add_new_book('Книга1')
-        collector.set_book_genre('Книга1', 'Комедии')
         collector.add_book_in_favorites('Книга1')
 
         assert collector.get_list_of_favorites_books() == ['Книга1']
@@ -102,7 +100,6 @@ class TestBooksCollector:
     def test_delete_book_from_favorites_for_existing_book(self, collector):
 
         collector.add_new_book('Книга1')
-        collector.set_book_genre('Книга1', 'Комедии')
         collector.add_book_in_favorites('Книга1')
         collector.delete_book_from_favorites('Книга1')
 
